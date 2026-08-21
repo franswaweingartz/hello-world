@@ -15,6 +15,9 @@ jobs:
   lint-helm:
     name: Lint Helm Chart
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./helm/hello-world
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -31,20 +34,10 @@ jobs:
 
       - name: Build Helm dependencies
         run: helm dependency build
-        working-directory: ./helm/hello-world
 
       - name: Verify lib-common integrity
-        run: |
-          EXPECTED_CHECKSUM=$(cat .checksum | tail -1)
-          ACTUAL_CHECKSUM=$(find . -type f \( -name "*.yaml" -o -name "*.tpl" \) -exec sha256sum {} \; | sort | sha256sum | awk '{print $1}')
-          if [ "$ACTUAL_CHECKSUM" != "$EXPECTED_CHECKSUM" ]; then
-            echo "Error: lib-common chart has been modified!"
-            echo "Expected: $EXPECTED_CHECKSUM"
-            echo "Actual: $ACTUAL_CHECKSUM"
-            exit 1
-          fi
-          echo "lib-common integrity verified"
-        working-directory: ./helm/lib-common
+        run: ./scripts/lib-common-checksum.sh --verify
+        working-directory: .
 
       - name: Verify dependency version
         run: |
@@ -55,20 +48,15 @@ jobs:
             exit 1
           fi
           echo "Dependency version verified: $ACTUAL_VERSION"
-        working-directory: ./helm/hello-world
 
       - name: Lint Helm chart
         run: helm lint
-        working-directory: ./helm/hello-world
 
       - name: Render Helm template
         run: helm template test-release . --debug > rendered.yaml
-        working-directory: ./helm/hello-world
 
       - name: Validate Kubernetes manifests
-        run: |
-          kubeconform -strict -summary -output json rendered.yaml
-        working-directory: ./helm/hello-world
+        run: kubeconform -strict -summary -output json rendered.yaml
 
   lint-dockerfile:
     name: Lint Dockerfile
