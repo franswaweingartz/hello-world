@@ -3,15 +3,15 @@
 ## Current Pinned Images
 
 ### Build Stage
-- **Image**: `golang:1.22-alpine`
-- **Digest**: `sha256:8e96e6cff6a388c2f70f5f662b64120941fcd7d4b89d62fec87520323a316bd9`
-- **Last Updated**: 2024-03-13
+- **Image**: `golang:1.25-alpine`
+- **Digest**: `sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59`
+- **Last Updated**: 2026-08-21
 - **Reason**: Reproducible builds, prevent unexpected Go version changes
 
 ### Runtime Stage
-- **Image**: `alpine:3.19.1`
-- **Digest**: `sha256:c5b1261d6d3e43071626931fc004f70149baeba2c8ec672bd4f27761f8e1ad6b`
-- **Last Updated**: 2024-03-13
+- **Image**: `alpine:3.23`
+- **Digest**: `sha256:fd791d74b68913cbb027c6546007b3f0d3bc45125f797758156952bc2d6daf40`
+- **Last Updated**: 2026-08-21
 - **Reason**: Security, reproducibility, prevent package repository changes
 
 ## Why Digest Pinning?
