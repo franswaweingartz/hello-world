@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 )
 
 const defaultPort = "8080"
@@ -32,9 +33,22 @@ func newMux() *http.ServeMux {
 	return mux
 }
 
-func main() {
-	port := resolvePort(os.Getenv)
+// newServer configures explicit timeouts so slow or idle clients cannot hold
+// connections open indefinitely.
+func newServer(port string) *http.Server {
+	return &http.Server{
+		Addr:              ":" + port,
+		Handler:           newMux(),
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+}
 
-	log.Printf("Server starting on port %s", port)
-	log.Fatal(http.ListenAndServe(":"+port, newMux()))
+func main() {
+	srv := newServer(resolvePort(os.Getenv))
+
+	log.Printf("Server starting on port %s", srv.Addr)
+	log.Fatal(srv.ListenAndServe())
 }

@@ -94,6 +94,27 @@ func TestMuxRouting(t *testing.T) {
 	}
 }
 
+func TestNewServer(t *testing.T) {
+	srv := newServer("9090")
+
+	if srv.Addr != ":9090" {
+		t.Errorf("Addr = %q, want %q", srv.Addr, ":9090")
+	}
+	if srv.Handler == nil {
+		t.Fatal("Handler = nil, want mux")
+	}
+	if srv.ReadHeaderTimeout <= 0 || srv.ReadTimeout <= 0 || srv.WriteTimeout <= 0 || srv.IdleTimeout <= 0 {
+		t.Errorf("timeouts must all be set, got read-header=%v read=%v write=%v idle=%v",
+			srv.ReadHeaderTimeout, srv.ReadTimeout, srv.WriteTimeout, srv.IdleTimeout)
+	}
+
+	rec := httptest.NewRecorder()
+	srv.Handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
+	if got, want := rec.Body.String(), "ok\n"; got != want {
+		t.Errorf("handler body = %q, want %q", got, want)
+	}
+}
+
 func TestServerEndToEnd(t *testing.T) {
 	srv := httptest.NewServer(newMux())
 	defer srv.Close()
