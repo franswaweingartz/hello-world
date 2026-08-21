@@ -26,7 +26,7 @@ jobs:
 
       - name: Install kubeconform
         run: |
-          curl -L https://github.com/yannh/kubeconform/releases/download/v0.6.4/kubeconform-linux-amd64.tar.gz | tar xz
+          curl -fsSL --proto '=https' --proto-redir '=https' https://github.com/yannh/kubeconform/releases/download/v0.6.4/kubeconform-linux-amd64.tar.gz | tar xz
           sudo mv kubeconform /usr/local/bin/
 
       - name: Build Helm dependencies
@@ -49,7 +49,11 @@ jobs:
       - name: Verify dependency version
         run: |
           EXPECTED_VERSION="0.1.0"
-          ACTUAL_VERSION=$(helm dependency list | grep lib-common | awk '{print $2}')
+          ACTUAL_VERSION=$(helm dependency list | awk '/lib-common/ {print $2}')
+          if [ -z "$ACTUAL_VERSION" ]; then
+            echo "Error: lib-common not found in helm dependency list"
+            exit 1
+          fi
           if [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]; then
             echo "Error: lib-common version mismatch. Expected: $EXPECTED_VERSION, Got: $ACTUAL_VERSION"
             exit 1
