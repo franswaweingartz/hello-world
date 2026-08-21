@@ -16,17 +16,19 @@ checksum() {
 
 actual="$(checksum)"
 
-if [ "${1:-}" != "--verify" ]; then
+if [[ "${1:-}" != "--verify" ]]; then
   echo "$actual"
   exit 0
 fi
 
 expected="$(grep -v '^#' "$CHECKSUM_FILE" | tail -1)"
-if [ "$actual" != "$expected" ]; then
-  echo "Error: lib-common chart has been modified!"
-  echo "Expected: $expected"
-  echo "Actual: $actual"
-  echo "If the change is intentional, update $CHECKSUM_FILE with the actual value."
+if [[ "$actual" != "$expected" ]]; then
+  {
+    echo "Error: lib-common chart has been modified!"
+    echo "Expected: $expected"
+    echo "Actual: $actual"
+    echo "If the change is intentional, update $CHECKSUM_FILE with the actual value."
+  } >&2
   exit 1
 fi
 echo "lib-common integrity verified"
