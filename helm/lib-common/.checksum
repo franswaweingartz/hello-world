@@ -1,4 +1,4 @@
 # lib-common chart integrity checksum
 # This file ensures the lib-common dependency hasn't been modified unexpectedly
-# Regenerate with: cd helm/lib-common && find . -type f \( -name "*.yaml" -o -name "*.tpl" \) -exec sha256sum {} \; | sort | sha256sum
-d2d1b4d528ddba51852df8d0d1d7b761e73446f944f76abcd57cc8cf2a3c6615
+# Regenerate with: ./scripts/lib-common-checksum.sh
+610f23ad24c25da9ed5561ab1ed343435c89f2223543249ce36c45d01a684949

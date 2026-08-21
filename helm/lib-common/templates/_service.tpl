@@ -6,9 +6,7 @@ Usage: {{ include "lib-common.service" . }}
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "lib-common.fullname" . }}
-  labels:
-    {{- include "lib-common.labels" . | nindent 4 }}
+  {{- include "lib-common.metadata" . | nindent 2 }}
 spec:
   type: {{ .Values.service.type | default "ClusterIP" }}
   ports:
