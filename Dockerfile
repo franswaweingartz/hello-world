@@ -1,6 +1,6 @@
 # Build stage
 # Using digest pinning for reproducible builds and security
-FROM golang:1.22-alpine@sha256:8e96e6cff6a388c2f70f5f662b64120941fcd7d4b89d62fec87520323a316bd9 AS builder
+FROM golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59 AS builder
 
 WORKDIR /build
 
@@ -23,10 +23,10 @@ RUN CGO_ENABLED=0 GOOS=linux go build \
 
 # Final stage
 # Using digest pinning for security and reproducibility
-FROM alpine:3.19.1@sha256:c5b1261d6d3e43071626931fc004f70149baeba2c8ec672bd4f27761f8e1ad6b
+FROM alpine:3.23@sha256:fd791d74b68913cbb027c6546007b3f0d3bc45125f797758156952bc2d6daf40
 
 # Install ca-certificates for HTTPS requests
-RUN apk --no-cache add ca-certificates=20250911-r0
+RUN apk --no-cache add ca-certificates=20260611-r0
 
 # Create non-root user
 RUN addgroup -g 1000 appuser && \
